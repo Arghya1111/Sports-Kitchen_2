@@ -13,10 +13,10 @@ const OrderTracking: React.FC<OrderTrackingProps> = ({ isOpen, onClose }) => {
     orderId: '#SK2024-0315',
     status: 'in_transit',
     estimatedTime: '12 minutes',
-    driverName: 'Alex Rodriguez',
-    driverPhone: '+1 (555) 123-4567',
-    currentLocation: 'Main St & 5th Ave',
-    deliveryAddress: '123 Athlete Way, Sports City, SC 12345'
+    driverName: 'Rahul Roy',
+    driverPhone: '+91 9645782565',
+    currentLocation: 'IIT Kharagpur',
+    deliveryAddress: '123 Athlete Way, WB- 72345'
   };
 
   const trackingSteps = [
@@ -95,7 +95,7 @@ const OrderTracking: React.FC<OrderTrackingProps> = ({ isOpen, onClose }) => {
               <h3 className="font-semibold text-gray-900 mb-3">Your Driver</h3>
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold">AR</span>
+                  <span className="text-white font-bold">RR</span>
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">{orderStatus.driverName}</p>

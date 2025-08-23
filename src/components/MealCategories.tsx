@@ -1,6 +1,10 @@
 import React from 'react';
 import { Dumbbell, RefreshCw, Trophy, Calendar } from 'lucide-react';
 
+interface MealCategoriesProps {
+  onCategorySelect: (category: string) => void;
+}
+
 const categories = [
   {
     id: 'pre-workout',
@@ -36,7 +40,7 @@ const categories = [
   }
 ];
 
-const MealCategories: React.FC = () => {
+const MealCategories: React.FC<MealCategoriesProps> = ({ onCategorySelect }) => {
   return (
     <section id="categories" className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -55,7 +59,7 @@ const MealCategories: React.FC = () => {
             return (
               <div
                 key={category.id}
-                className="group cursor-pointer bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden"
+                className="group cursor-pointer bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden"
               >
                 <div className={`bg-gradient-to-r ${category.color} p-6 text-white`}>
                   <IconComponent className="w-12 h-12 mb-4" />
@@ -64,7 +68,10 @@ const MealCategories: React.FC = () => {
                 </div>
                 <div className="p-6">
                   <p className="text-gray-600 leading-relaxed">{category.description}</p>
-                  <button className="mt-4 text-blue-600 font-semibold hover:text-blue-700 transition-colors">
+                  <button 
+                    onClick={() => onCategorySelect(category.id)}
+                    className="mt-4 text-blue-600 font-semibold hover:text-blue-700 transition-transform duration-300 group-hover:translate-x-1"
+                  >
                     Browse Meals →
                   </button>
                 </div>

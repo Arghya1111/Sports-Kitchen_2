@@ -4,12 +4,20 @@ import { Play, Pause, Volume2, VolumeX } from 'lucide-react';
 const HeroVideo: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [showControls, setShowControls] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleScrollTo = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   useEffect(() => {
     // Auto-play muted video on load
     if (videoRef.current) {
+      setIsLoaded(true);
       videoRef.current.muted = true;
       videoRef.current.play().catch(() => {
         // Auto-play failed, which is fine
@@ -59,7 +67,9 @@ const HeroVideo: React.FC = () => {
       {/* Content */}
       <div className="relative z-10 h-full flex items-center justify-center text-center text-white px-4">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6">
+          <h1 className={`text-5xl md:text-7xl font-bold mb-6 transition-all duration-1000 ${
+            isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}>
             <span className="bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
               Fuel Your Game.
             </span>
@@ -67,24 +77,26 @@ const HeroVideo: React.FC = () => {
               Meals That Perform.
             </span>
           </h1>
-          <p className="text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto">
+          <p className={`text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto transition-all duration-1000 delay-300 ${
+            isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}>
             Elite nutrition engineered for peak performance. Every meal optimized 
             for your training goals and delivered when you need it most.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <div className={`flex flex-col sm:flex-row gap-4 justify-center mb-12 transition-all duration-1000 delay-500 ${
+            isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}>
             <button 
-              onClick={() => {
-                const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-                if (!isAuthenticated) {
-                  alert('Please sign in to place an order');
-                }
-              }}
+              onClick={() => handleScrollTo('categories')}
               className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors transform hover:scale-105"
             >
               Order Now
             </button>
-            <button className="border-2 border-white text-white hover:bg-white hover:text-blue-700 px-8 py-4 rounded-lg text-lg font-semibold transition-all">
+            <button 
+              onClick={() => handleScrollTo('plans')}
+              className="border-2 border-white text-white hover:bg-white hover:text-blue-700 px-8 py-4 rounded-lg text-lg font-semibold transition-all"
+            >
               View Meal Plans
             </button>
           </div>
@@ -94,11 +106,11 @@ const HeroVideo: React.FC = () => {
       {/* Video Controls */}
       <div 
         className="absolute bottom-8 right-8 z-20"
-        onMouseEnter={() => setShowControls(true)}
-        onMouseLeave={() => setShowControls(false)}
+        onMouseEnter={() => {}}
+        onMouseLeave={() => {}}
       >
         <div className={`flex items-center space-x-3 transition-opacity duration-300 ${
-          showControls ? 'opacity-100' : 'opacity-60'
+          'opacity-60'
         }`}>
           <button
             onClick={togglePlay}

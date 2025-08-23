@@ -1,9 +1,18 @@
 import React from 'react';
-import { Zap, Mail, Phone, MapPin, Github, Linkedin, Twitter } from 'lucide-react';
+import { Zap, Mail, Phone, MapPin, Github, Linkedin, Twitter, Facebook, Instagram } from 'lucide-react';
+import founderImage from './footer image.png';
 
 const Footer: React.FC = () => {
+  const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    e.preventDefault();
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
-    <footer className="bg-gray-900 text-white">
+    <footer id="about" className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Section */}
@@ -22,14 +31,20 @@ const Footer: React.FC = () => {
               for your training goals and delivered when you need it most.
             </p>
             <div className="flex space-x-4">
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="Twitter">
                 <Twitter className="w-5 h-5" />
               </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="GitHub">
                 <Github className="w-5 h-5" />
               </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="LinkedIn">
                 <Linkedin className="w-5 h-5" />
+              </a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="Facebook">
+                <Facebook className="w-5 h-5" />
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-transform hover:scale-110" aria-label="Instagram">
+                <Instagram className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -38,16 +53,16 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2">
-              <li><a href="#categories" className="text-gray-300 hover:text-white transition-colors">Meal Categories</a></li>
-              <li><a href="#nutrition" className="text-gray-300 hover:text-white transition-colors">Nutrition Tracker</a></li>
-              <li><a href="#plans" className="text-gray-300 hover:text-white transition-colors">Subscription Plans</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white transition-colors">About Us</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white transition-colors">Contact</a></li>
+              <li><a href="#categories" onClick={(e) => handleScrollTo(e, 'categories')} className="text-gray-300 hover:text-white transition-colors">Meal Categories</a></li>
+              <li><a href="#nutrition" onClick={(e) => handleScrollTo(e, 'nutrition')} className="text-gray-300 hover:text-white transition-colors">Nutrition Tracker</a></li>
+              <li><a href="#plans" onClick={(e) => handleScrollTo(e, 'plans')} className="text-gray-300 hover:text-white transition-colors">Subscription Plans</a></li>
+              <li><a href="#about" onClick={(e) => handleScrollTo(e, 'about')} className="text-gray-300 hover:text-white transition-colors">About Us</a></li>
+              <li><a href="#contact" onClick={(e) => handleScrollTo(e, 'contact')} className="text-gray-300 hover:text-white transition-colors">Contact</a></li>
             </ul>
           </div>
 
           {/* Contact Info */}
-          <div>
+          <div id="contact">
             <h4 className="text-lg font-semibold mb-4">Contact</h4>
             <div className="space-y-3">
               <div className="flex items-center space-x-2">
@@ -72,13 +87,16 @@ const Footer: React.FC = () => {
             <div className="text-gray-400 text-sm mb-4 md:mb-0">
               © 2024 Sports Kitchen. All rights reserved.
             </div>
-            <div className="text-center md:text-right">
-              <p className="text-gray-300 text-sm">
-                Developed by <span className="font-semibold text-white">Arghyajyoti Ghosh</span>
-              </p>
-              <p className="text-gray-400 text-xs mt-1">
-                IIT Kharagpur
-              </p>
+            <div className="flex items-center gap-4">
+              <img 
+                src={founderImage} 
+                alt="Arghyajyoti Ghosh" 
+                className="w-12 h-12 rounded-full object-cover border-2 border-gray-700"
+              />
+              <div className="text-left">
+                <p className="font-semibold text-white">Arghyajyoti Ghosh</p>
+                <p className="text-gray-400 text-sm">Founder, IIT Kharagpur</p>
+              </div>
             </div>
           </div>
         </div>

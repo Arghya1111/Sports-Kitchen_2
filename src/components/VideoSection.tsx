@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Play, Pause, Volume2, VolumeX, Maximize } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Play, Pause, Volume2, VolumeX, Maximize, Volume1 } from 'lucide-react';
 
 interface Video {
   id: string;
@@ -72,7 +72,15 @@ const VideoSection: React.FC = () => {
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [showControls, setShowControls] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoContainerRef = useRef<HTMLDivElement>(null);
+  const controlsTimeoutRef = useRef<number | null>(null);
 
   const categories = [
     { id: 'all', label: 'All Videos', color: 'bg-gray-100 text-gray-700' },
@@ -88,8 +96,14 @@ const VideoSection: React.FC = () => {
 
   const openVideoModal = (video: Video) => {
     setSelectedVideo(video);
-    setIsPlaying(false);
+    setIsPlaying(true); // Autoplay on open
   };
+
+  useEffect(() => {
+    if (selectedVideo && videoRef.current) {
+      videoRef.current.play().catch(e => console.error("Autoplay failed", e));
+    }
+  }, [selectedVideo]);
 
   const closeVideoModal = () => {
     setSelectedVideo(null);
@@ -97,24 +111,94 @@ const VideoSection: React.FC = () => {
   };
 
   const togglePlay = () => {
-    const videoElement = document.getElementById('modal-video') as HTMLVideoElement;
-    if (videoElement) {
+    if (videoRef.current) {
       if (isPlaying) {
-        videoElement.pause();
+        videoRef.current.pause();
       } else {
-        videoElement.play();
+        videoRef.current.play();
       }
-      setIsPlaying(!isPlaying);
     }
   };
 
   const toggleMute = () => {
-    const videoElement = document.getElementById('modal-video') as HTMLVideoElement;
-    if (videoElement) {
-      videoElement.muted = !isMuted;
-      setIsMuted(!isMuted);
+    if (videoRef.current) {
+      videoRef.current.muted = !videoRef.current.muted;
+      setIsMuted(videoRef.current.muted);
+      if (!videoRef.current.muted && videoRef.current.volume === 0) {
+        videoRef.current.volume = 0.5;
+        setVolume(0.5);
+      }
     }
   };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (videoRef.current) {
+      const newVolume = parseFloat(e.target.value);
+      videoRef.current.volume = newVolume;
+      videoRef.current.muted = newVolume === 0;
+      setVolume(newVolume);
+      setIsMuted(newVolume === 0);
+    }
+  };
+
+  const handleProgressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (videoRef.current) {
+      const newTime = (parseFloat(e.target.value) / 100) * duration;
+      videoRef.current.currentTime = newTime;
+    }
+  };
+
+  const handleTimeUpdate = () => {
+    if (videoRef.current) {
+      setProgress((videoRef.current.currentTime / videoRef.current.duration) * 100);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (videoRef.current) {
+      setDuration(videoRef.current.duration);
+    }
+  };
+
+  const toggleFullScreen = () => {
+    if (!videoContainerRef.current) return;
+
+    if (!document.fullscreenElement) {
+      videoContainerRef.current.requestFullscreen().catch(err => {
+        alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  };
+
+  const formatTime = (timeInSeconds: number) => {
+    if (isNaN(timeInSeconds) || timeInSeconds < 0) {
+      return '00:00';
+    }
+    const minutes = Math.floor(timeInSeconds / 60);
+    const seconds = Math.floor(timeInSeconds % 60);
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  };
+
+  const handleMouseMove = () => {
+    setShowControls(true);
+    if (controlsTimeoutRef.current) {
+      clearTimeout(controlsTimeoutRef.current);
+    }
+    controlsTimeoutRef.current = window.setTimeout(() => {
+      setShowControls(false);
+    }, 3000);
+  };
+
+  const handleMouseLeave = () => {
+    if (controlsTimeoutRef.current) {
+      clearTimeout(controlsTimeoutRef.current);
+    }
+    setShowControls(false);
+  };
+
+  const currentTime = videoRef.current?.currentTime || 0;
 
   return (
     <section className="py-16 bg-gray-50">
@@ -192,48 +276,70 @@ const VideoSection: React.FC = () => {
         {/* Video Modal */}
         {selectedVideo && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
-            <div className="relative w-full max-w-4xl mx-4">
+            <div ref={videoContainerRef} className="relative w-full max-w-4xl mx-4 bg-black rounded-2xl" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
               <div className="bg-white rounded-2xl overflow-hidden">
                 <div className="relative">
                   <video
-                    id="modal-video"
+                    ref={videoRef}
                     className="w-full h-64 md:h-96 object-cover"
                     poster={selectedVideo.thumbnail}
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
-                   loop
+                    onTimeUpdate={handleTimeUpdate}
+                    onLoadedMetadata={handleLoadedMetadata}
+                    onVolumeChange={() => {
+                      if (videoRef.current) {
+                        setVolume(videoRef.current.volume);
+                        setIsMuted(videoRef.current.muted || videoRef.current.volume === 0);
+                      }
+                    }}
+                    loop
                   >
                     <source src={selectedVideo.videoUrl} type="video/mp4" />
                     Your browser does not support the video tag.
                   </video>
                   
                   {/* Video Controls */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <button
-                        onClick={togglePlay}
-                        className="w-12 h-12 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all"
-                      >
-                        {isPlaying ? (
-                          <Pause className="w-6 h-6 text-gray-800" />
-                        ) : (
-                          <Play className="w-6 h-6 text-gray-800 ml-1" />
-                        )}
-                      </button>
-                      <button
-                        onClick={toggleMute}
-                        className="w-10 h-10 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all"
-                      >
-                        {isMuted ? (
-                          <VolumeX className="w-5 h-5 text-gray-800" />
-                        ) : (
-                          <Volume2 className="w-5 h-5 text-gray-800" />
-                        )}
+                  <div className={`absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent transition-opacity duration-300 ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0'}`}>
+                    {/* Progress Bar */}
+                    <div className="flex items-center space-x-2">
+                      <span className="text-white text-xs font-mono">{formatTime(currentTime)}</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={progress}
+                        onChange={handleProgressChange}
+                        className="w-full h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-orange-500"
+                      />
+                      <span className="text-white text-xs font-mono">{formatTime(duration)}</span>
+                    </div>
+
+                    {/* Bottom Controls */}
+                    <div className="flex items-center justify-between mt-2">
+                      <div className="flex items-center space-x-4">
+                        <button onClick={togglePlay} className="text-white p-2">
+                          {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+                        </button>
+                        <div className="flex items-center space-x-2 group">
+                          <button onClick={toggleMute} className="text-white p-2">
+                            {isMuted ? <VolumeX className="w-6 h-6" /> : volume > 0.5 ? <Volume2 className="w-6 h-6" /> : <Volume1 className="w-6 h-6" />}
+                          </button>
+                          <input
+                            type="range"
+                            min="0"
+                            max="1"
+                            step="0.05"
+                            value={volume}
+                            onChange={handleVolumeChange}
+                            className="w-0 group-hover:w-24 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white transition-all duration-300"
+                          />
+                        </div>
+                      </div>
+                      <button onClick={toggleFullScreen} className="text-white p-2">
+                        <Maximize className="w-6 h-6" />
                       </button>
                     </div>
-                    <button className="w-10 h-10 bg-white bg-opacity-90 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
-                      <Maximize className="w-5 h-5 text-gray-800" />
-                    </button>
                   </div>
                 </div>
                 
@@ -256,7 +362,7 @@ const VideoSection: React.FC = () => {
               
               <button
                 onClick={closeVideoModal}
-                className="absolute -top-4 -right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors"
+                className="absolute -top-4 -right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors z-10"
               >
                 ✕
               </button>

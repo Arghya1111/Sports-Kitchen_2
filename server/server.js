@@ -1,98 +1,68 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const http = require('http');
-const socketIo = require('socket.io');
-require('dotenv').config();
+const dotenv = require('dotenv');
+const debug = require('debug')('api:server');
+
+// Load environment variables from .env file
+dotenv.config();
+
+// Initialize Express app
+const app = express();
+
+// --- Database Connection ---
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    debug('MongoDB Connected...');
+  } catch (err) {
+    console.error('MongoDB connection error:', err.message);
+    // Exit process with failure
+const express = require('express');
+const cors = require('cors');
+// ... other requires
 
 const app = express();
-const server = http.createServer(app);
-const io = socketIo(server, {
-  cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
-    methods: ["GET", "POST"]
-  }
-});
 
-// Middleware
-app.use(helmet());
+// ==> ADD THIS LINE <==
+// This allows your frontend to make requests to your backend.
+app.use(cors());
+
+// This is also important for handling JSON data from the frontend
+app.use(express.json());
+
+// ... rest of your server code (routes, etc.)
+    process.exit(1);
+  }
+};
+
+connectDB();
+
+// --- Middleware ---
+// Enable CORS for your frontend
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173",
-  credentials: true
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
 }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100 // limit each IP to 100 requests per windowMs
-});
-app.use(limiter);
+// Body Parser Middleware to handle JSON data
+app.use(express.json());
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
-
-// Routes
+// --- API Routes ---
+app.get('/api/health', (req, res) => res.json({ status: 'UP', timestamp: new Date().toISOString() }));
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/meals', require('./routes/meals'));
-app.use('/api/orders', require('./routes/orders'));
-app.use('/api/users', require('./routes/users'));
-app.use('/api/subscriptions', require('./routes/subscriptions'));
-app.use('/api/nutrition', require('./routes/nutrition'));
+// You can add more routes here in the future
+// app.use('/api/users', require('./routes/users'));
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'OK',
-    message: 'Sports Kitchen Backend is running',
-    timestamp: new Date().toISOString(),
-    developer: 'Arghyajyoti Ghosh - IIT Kharagpur'
-  });
-});
-
-// Socket.IO for real-time features
-io.on('connection', (socket) => {
-  console.log('User connected:', socket.id);
-
-  // Join order tracking room
-  socket.on('track-order', (orderId) => {
-    socket.join(`order-${orderId}`);
-    console.log(`User ${socket.id} tracking order ${orderId}`);
-  });
-
-  // Handle live location updates
-  socket.on('location-update', (data) => {
-    socket.to(`order-${data.orderId}`).emit('delivery-location', data);
-  });
-
-  socket.on('disconnect', () => {
-    console.log('User disconnected:', socket.id);
-  });
-});
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({
-    error: 'Something went wrong!',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
-  });
-});
-
-// 404 handler
-app.use('*', (req, res) => {
-  res.status(404).json({
-    error: 'Route not found',
-    message: 'The requested endpoint does not exist'
-  });
-});
-
+// --- Server Startup ---
 const PORT = process.env.PORT || 3001;
 
-server.listen(PORT, () => {
-  console.log(`🚀 Sports Kitchen Backend running on port ${PORT}`);
-  console.log(`📱 Health check: http://localhost:${PORT}/api/health`);
-  console.log(`👨‍💻 Developed by Arghyajyoti Ghosh - IIT Kharagpur`);
+const server = app.listen(PORT, () => {
+  debug(`🚀 Sports Kitchen Backend running on port ${PORT}`);
+  debug(`✅ Health check available at http://localhost:${PORT}/api/health`);
 });
 
-module.exports = { app, io };
+// Handle unhandled promise rejections for better error handling
+process.on('unhandledRejection', (err, promise) => {
+  console.error(`Server Error: ${err.message}`);
+  server.close(() => process.exit(1));
+});

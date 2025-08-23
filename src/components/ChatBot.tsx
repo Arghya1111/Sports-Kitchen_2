@@ -37,15 +37,23 @@ const ChatBot: React.FC<ChatBotProps> = ({ isOpen, onClose }) => {
     const message = userMessage.toLowerCase();
     
     if (message.includes('pre-workout') || message.includes('before workout')) {
-      return "For pre-workout nutrition, I recommend our Pre-Game Pasta (₹1199) or Vegan Power Smoothie Bowl (₹1049). These are high in carbs for quick energy and moderate in protein. Consume 30-90 minutes before training for optimal performance!";
+      return "For pre-workout nutrition, I recommend our Pre-Game Pasta (₹119) or Vegan Power Smoothie Bowl (₹104). These are high in carbs for quick energy and moderate in protein. Consume 30-90 minutes before training for optimal performance!";
     }
     
-    if (message.includes('post-workout') || message.includes('after workout') || message.includes('recovery')) {
-      return "Post-workout meals should be high in protein for muscle recovery! Try our Power Bowl Supreme (₹1399) with 45g protein or Recovery Salmon Bowl (₹1649) with 42g protein. Best consumed within 30 minutes after training.";
+    if (message.includes('post-workout') || message.includes('after workout')) {
+      return "Post-workout meals should be high in protein for muscle recovery! Try our Power Bowl Supreme (₹139) with 45g protein or our Muscle Builder Wrap (₹129) with 48g protein. Best consumed within 30 minutes after training.";
     }
     
-    if (message.includes('track') || message.includes('order') || message.includes('delivery')) {
-      return "You can track your order in real-time! Click the cart icon and select 'Track Order' to see your delivery status, driver location, and estimated arrival time. Need help with a specific order?";
+    if (message.includes('track') || (message.includes('order') && !message.includes('history'))) {
+      return "Absolutely! You can track your current order in real-time. If you're logged in, click your user icon in the header to open a menu with a 'Track Order' option. You can also find tracking options in your cart.";
+    }
+    
+    if (message.includes('profile') || message.includes('account') || message.includes('order history')) {
+      return "You can view your profile and order history by clicking on your user icon in the header and selecting 'My Profile'. This will show your account details and a list of all your past orders.";
+    }
+    
+    if (message.includes('forgot') && message.includes('password')) {
+      return "If you've forgotten your password, click the 'Sign In' button. On the sign-in form, you'll find a 'Forgot Password?' link. This will guide you through the reset process.";
     }
     
     if (message.includes('subscription') || message.includes('plan')) {
@@ -57,11 +65,11 @@ const ChatBot: React.FC<ChatBotProps> = ({ isOpen, onClose }) => {
     }
     
     if (message.includes('vegan') || message.includes('vegetarian')) {
-      return "We have excellent vegan options! Try our Vegan Power Smoothie Bowl (₹1049) or Plant Protein Plate (₹1149). Both are high in plant-based protein and perfect for athletic performance.";
+      return "We have excellent vegan options! Try our Vegan Power Smoothie Bowl (₹104) or Plant Protein Plate (₹114). Both are high in plant-based protein and perfect for athletic performance.";
     }
     
-    if (message.includes('keto') || message.includes('low carb')) {
-      return "Our keto meals are perfect for low-carb athletes! Keto Beef Bowl (₹1549) and Keto Salmon Salad (₹1449) are both under 10g carbs with high healthy fats and quality protein.";
+    if (message.includes('keto') || message.includes('low carb') || message.includes('recovery')) {
+      return "Our keto and recovery meals are great for low-carb athletes! The Keto Salmon Salad (₹144) is under 10g carbs with high healthy fats. For recovery, try the Plant Protein Plate (₹114).";
     }
     
     if (message.includes('delivery') || message.includes('time') || message.includes('fast')) {

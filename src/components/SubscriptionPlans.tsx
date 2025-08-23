@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
 import { Check, Star, Zap, Crown } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
-const SubscriptionPlans: React.FC = () => {
+interface SubscriptionPlansProps {
+  onAuthClick: () => void;
+}
+
+const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({ onAuthClick }) => {
   const [selectedPlan, setSelectedPlan] = useState('monthly');
+  const { isAuthenticated } = useAuth();
 
   const plans = [
     {
@@ -60,8 +66,18 @@ const SubscriptionPlans: React.FC = () => {
     }
   ];
 
+  const handleSubscribeClick = () => {
+    if (isAuthenticated) {
+      // In a real app, this would open a payment modal.
+      // For now, we'll just show a confirmation.
+      alert('Proceeding to payment!');
+    } else {
+      onAuthClick();
+    }
+  };
+
   return (
-    <section className="py-16 bg-white">
+    <section id="plans" className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -140,11 +156,14 @@ const SubscriptionPlans: React.FC = () => {
                     ))}
                   </ul>
 
-                  <button className={`w-full py-3 px-6 rounded-lg font-semibold text-lg transition-all ${
-                    plan.popular
-                      ? 'bg-orange-500 hover:bg-orange-600 text-white transform hover:scale-105'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
-                  }`}>
+                  <button 
+                    onClick={handleSubscribeClick}
+                    className={`w-full py-3 px-6 rounded-lg font-semibold text-lg transition-all ${
+                      plan.popular
+                        ? 'bg-orange-500 hover:bg-orange-600 text-white transform hover:scale-105'
+                        : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
+                    }`}
+                  >
                     Subscribe & Perform
                   </button>
                 </div>
